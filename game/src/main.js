@@ -2,12 +2,12 @@
 // advances in fixed 1/60 s steps, and the renderer paints what is there. Screens:
 // title, play, paused and the season report.
 //
-// ?seed=N fixes the random pattern. ?shot=start|play|harvest|season (with &seed=N)
+// ?seed=N fixes the random pattern. ?shot=play|harvest|season|winter (with &seed=N)
 // stages that scene instead of running the loop, paints it twice and sets
 // window.__shotReady for a screenshot.
 import { BEST_KEY, BEDS, CROPS, STEP } from './config.js';
 import { createRandom } from './random.js';
-import { EVENT_GOAL, EVENT_HARVEST, EVENT_NEW_DAY, EVENT_NEW_SEASON, EVENT_PLANT, EVENT_WATER, EVENT_WILT, createWorld, plotRect } from './world.js';
+import { EVENT_GOAL, EVENT_HARVEST, EVENT_NEW_DAY, EVENT_NEW_SEASON, EVENT_PEST, EVENT_PLANT, EVENT_WATER, EVENT_WILT, PLOT_COUNT, createWorld, plotRect } from './world.js';
 import { ACTION_CONFIRM, ACTION_MUTE, ACTION_NEXT_DAY, ACTION_PAUSE, ACTION_RESTART, ACTION_SHOP, ACTION_WATER, createInput } from './input.js';
 import { createRenderer, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_REPORT, SCREEN_TITLE } from './render.js';
 import { createSound } from './sound.js';
@@ -77,6 +77,7 @@ function runGame() {
     if (events & EVENT_WATER) sound.water();
     if (events & EVENT_HARVEST) { sound.harvest(); sound.coin(); }
     if (events & EVENT_WILT) sound.wilt();
+    if (events & EVENT_PEST) sound.click();
     if (events & EVENT_NEW_SEASON) { /* the report screen opens below */ }
     if (events & EVENT_GOAL) sound.coin();
     if (events & EVENT_NEW_DAY) announce(`Day ${world.state.day}.`);
@@ -95,7 +96,7 @@ function runGame() {
   }
 
   function plotAt(pos) {
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < PLOT_COUNT; i += 1) {
       const r = plotRect(i);
       if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) return i;
     }
@@ -180,7 +181,7 @@ function runGame() {
       const g = world.state.gardener;
       let nearest = -1;
       let nearestDist = Infinity;
-      for (let i = 0; i < 12; i += 1) {
+      for (let i = 0; i < PLOT_COUNT; i += 1) {
         const r = plotRect(i);
         const d = Math.hypot(g.x - (r.x + r.w / 2), g.y - (r.y + r.h / 2));
         if (d < nearestDist) { nearestDist = d; nearest = i; }

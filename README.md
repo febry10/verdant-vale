@@ -6,7 +6,7 @@
 
 Verdant Vale is an original gardening game, built from scratch for the make.fun "Make the best gardening game" bounty.
 
-Plant seeds in the garden beds, water them every day, and harvest ripe crops for coins. The seasons turn on the calendar at the top of the screen — Spring, Summer, Autumn, Winter — and each season brings its own seeds: Lettuce and Carrots in Spring, Tomatoes and Sunflowers in Summer, Pumpkins in Autumn, and the frost-blue Frostberry in Winter. Rain waters your crops for free; forget to water and they wilt.
+Plant seeds in the sixteen garden beds, water them every day, and harvest ripe crops for coins. The seasons turn on the calendar at the top of the screen — Spring, Summer, Autumn, Winter — and each season brings its own seeds: Lettuce and Carrots in Spring, Tomatoes and Sunflowers in Summer, Pumpkins in Autumn, and the frost-blue Frostberry in Winter. Rain waters your crops for free; forget to water and they wilt. Aphids settle on a growing crop some nights and stall it until you shoo them off, and the sprinkler at the beds' edge arcs water over its two nearest beds every dawn. Around the beds the vale itself turns with the seasons — an apple tree, a pond that freezes in Winter, a scarecrow, a beehive and a wheelbarrow by the stone path.
 
 ## How to play
 

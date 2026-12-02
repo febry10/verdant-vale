@@ -1,6 +1,8 @@
 // Verdant Vale — the world: plots, crops, the gardener, seasons, weather,
 // inventories, coins, goals and the day cycle. Pure simulation, no drawing here.
 import { BEDS, CROPS, DAY_SECONDS, SEASON_DAYS, SEASONS, START_COINS, START_SEEDS, STEP, WEATHERS } from './config.js';
+import { clearInfestation, rollInfestation } from './pests.js';
+import { SPRINKLER } from './decor.js';
 
 export const EVENT_NONE = 0;
 export const EVENT_PLANT = 1 << 0;
@@ -10,6 +12,7 @@ export const EVENT_NEW_DAY = 1 << 3;
 export const EVENT_NEW_SEASON = 1 << 4;
 export const EVENT_WILT = 1 << 5;
 export const EVENT_GOAL = 1 << 6;
+export const EVENT_PEST = 1 << 7;
 
 export const PLOT_COUNT = BEDS.cols * BEDS.rows;
 
@@ -99,7 +102,7 @@ export function createWorld(random) {
     totalEarned: 0,
   };
   for (let i = 0; i < PLOT_COUNT; i += 1) {
-    state.plots.push({ crop: null, growth: 0, water: 0, wilted: false, sparkle: 0 });
+    state.plots.push({ crop: null, growth: 0, water: 0, wilted: false, sparkle: 0, pest: false });
   }
   CROPS.forEach((c) => { state.basket[c.id] = 0; });
 
@@ -143,6 +146,7 @@ export function createWorld(random) {
     plot.growth = 0;
     plot.water = 0;
     plot.wilted = false;
+    plot.pest = false;
     burst(plotCenter(index).x, plotCenter(index).y, 'leaf', crop.leaf, 10, 60);
     say(`Planted ${crop.name}. Water it every day!`);
     return EVENT_PLANT;
@@ -183,6 +187,7 @@ export function createWorld(random) {
     plot.growth = 0;
     plot.water = 0;
     plot.wilted = false;
+    plot.pest = false;
     say(`Harvested ${crop.name} (+${crop.sell} coins)!`);
     let events = EVENT_HARVEST;
     if (state.seasonHarvests >= state.goal.target) {
@@ -198,8 +203,14 @@ export function createWorld(random) {
   function actOnPlot(index) {
     const plot = state.plots[index];
     if (plot.crop === null) return plant(index);
+    if (clearInfestation(plot)) { // brush the aphid swarm off first
+      const c = plotCenter(index);
+      burst(c.x, c.y - 8, 'leaf', '#a8d86a', 12, 70);
+      say('Shooed the pests away! The crop can grow again.');
+      return EVENT_PEST;
+    }
     if (plot.wilted) { // clear a dead plant
-      plot.crop = null; plot.growth = 0; plot.water = 0; plot.wilted = false;
+      plot.crop = null; plot.growth = 0; plot.water = 0; plot.wilted = false; plot.pest = false;
       say('Cleared the wilted plant.');
       return EVENT_NONE;
     }
@@ -220,9 +231,18 @@ export function createWorld(random) {
   function endDay() {
     let events = EVENT_NEW_DAY;
     let wilted = 0;
+    // The sprinkler arcs over the two beds nearest it at dawn and waters them.
+    const byDistance = state.plots
+      .map((plot, i) => ({ i, d: Math.hypot(plotCenter(i).x - SPRINKLER.x, plotCenter(i).y - SPRINKLER.y) }))
+      .sort((a, b) => a.d - b.d);
+    for (const { i } of byDistance.slice(0, 2)) {
+      if (state.plots[i].crop) state.plots[i].water = 1;
+    }
     for (const plot of state.plots) {
       if (!plot.crop) continue;
-      if (plot.water >= 1) {
+      if (plot.pest) {
+        plot.water = 0; // a pested crop stalls: no growth until the swarm is cleared
+      } else if (plot.water >= 1) {
         plot.growth += 1;
         plot.water = 0;
       } else if (!isMature(plot)) {
@@ -234,6 +254,11 @@ export function createWorld(random) {
     if (wilted > 0) {
       say(`${wilted} plant${wilted > 1 ? 's' : ''} wilted without water!`);
       events |= EVENT_WILT;
+    }
+    const infested = rollInfestation(state.plots, stageOf, random);
+    if (infested >= 0) {
+      say('Aphids settled on a crop overnight — click it to shoo them off!');
+      events |= EVENT_PEST;
     }
     const oldSeason = seasonOf(state.day);
     state.day += 1;
@@ -338,7 +363,7 @@ export function createWorld(random) {
     state.totalEarned = 0;
     state.seeds = { ...START_SEEDS };
     state.selectedSeed = 'carrot';
-    state.plots.forEach((p) => { p.crop = null; p.growth = 0; p.water = 0; p.wilted = false; p.sparkle = 0; });
+    state.plots.forEach((p) => { p.crop = null; p.growth = 0; p.water = 0; p.wilted = false; p.sparkle = 0; p.pest = false; });
     CROPS.forEach((c) => { state.basket[c.id] = 0; });
     state.gardener.x = 640; state.gardener.y = 520; state.gardener.tx = 640; state.gardener.ty = 520;
     state.weather = 'sunny';

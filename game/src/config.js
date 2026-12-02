@@ -43,7 +43,7 @@ export const CROPS = [
 /** Growth stages a crop passes through, as fractions of growDays. */
 export const STAGES = ['seed', 'sprout', 'growing', 'mature'];
 
-export const BEDS = { cols: 4, rows: 3, x: 96, y: 150, plotW: 132, plotH: 116, gapX: 26, gapY: 18 };
+export const BEDS = { cols: 4, rows: 4, x: 88, y: 142, plotW: 138, plotH: 100, gapX: 20, gapY: 13 };
 
 export const START_COINS = 30;
 export const START_SEEDS = { lettuce: 3, carrot: 3, tomato: 0, sunflower: 2, pumpkin: 0, frostberry: 0 };
